@@ -1,39 +1,50 @@
 #ifndef VALIDATOR_H
 #define VALIDATOR_H
 
+#include <stdbool.h>
+#include <stdint.h>
+
 #include "instructions.h"
-#include "label.h"
 
 /**
- * @brief Text field validation
- * 
+ * @brief Validates an instruction's operands and appends the assembled MIPS32
+ *        instruction(s) into instruction memory.
  */
-bool validate_operands(const InstructionInfo *inst_def, char **operands, int operand_count);
-void validate_inst(const char *instruction, char **operands, int operand_count);
-void validate_data_field(const char *label_name, char **args, int arg_count, Label *label_arr);
+bool validate_and_assemble_inst(const char *instruction, char **operands, int operand_count, int line_num);
 
 /**
- * @brief Data extraction
- * 
+ * @brief Validates operands against an instruction definition.
  */
-bool extract_op(const InstructionInfo *inst_def, char **operands, int operand_count);
-int extract_register(const char *operand);
-int extract_address(const char *operand);
+bool validate_operands(const InstructionInfo *inst_def, char **operands, int operand_count, int line_num);
 
 /**
- * @brief Token checks
- * 
- * @param token 
- * @return true 
- * @return false 
+ * @brief Returns how many real 32-bit MIPS32 instructions this statement expands into (1 or 2).
+ *        Returns 0 if the instruction is unknown.
  */
-bool is_label(const char *token);
-bool is_op(const char *token);
+uint32_t get_expanded_instruction_count(const char *instruction, char **operands, int operand_count);
+
+/**
+ * @brief Processes a .data directive (.word, .half, .byte, .asciiz, .ascii, .space, .align).
+ *        Returns the byte alignment required before storing data via *out_align (if non-NULL).
+ */
+bool get_data_directive_alignment(const char *directive, char **args, int arg_count, uint32_t *out_align);
+
+/**
+ * @brief Validates and writes data directive contents into simulated data memory.
+ */
+bool validate_data_field(char **args, int arg_count, int line_num);
+
+/* Parsing and token classification helpers */
+bool parse_immediate(const char *token, int64_t *out_val);
+bool parse_mem_operand(const char *operand, int *out_reg, int16_t *out_offset);
+
+bool is_register(const char *token);
 bool is_immediate(const char *token);
 bool is_address(const char *token);
+bool is_label(const char *token);
 bool is_data_field(const char *token);
 bool is_text_field(const char *token);
+bool is_ignored_directive(const char *token);
 bool is_directive(const char *token);
-bool is_register(const char *token);
 
-#endif
+#endif /* VALIDATOR_H */

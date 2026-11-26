@@ -1,5 +1,14 @@
-.vscode
-build
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Build directories
+build/
+cmake-build-*/
+out/
 
 # Prerequisites
 *.d
@@ -38,6 +47,8 @@ build
 *.i*86
 *.x86_64
 *.hex
+mips_simulator
+mips_tests
 
 # Debug files
 *.dSYM/
@@ -45,11 +56,6 @@ build
 *.idb
 *.pdb
 
-# Kernel Module Compile Results
-*.mod*
-*.cmd
-.tmp_versions/
-modules.order
-Module.symvers
-Mkfile.old
-dkms.conf
+# OS files
+.DS_Store
+Thumbs.db
